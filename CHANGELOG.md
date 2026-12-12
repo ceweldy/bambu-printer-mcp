@@ -23,6 +23,9 @@
 - The supported runtime is Node.js 20 or newer to match the secured HTTP adapter.
 - npm publication is disabled; releases are installed from the public GitHub source tree.
 - Public documentation uses sanitized examples and no operator-specific screenshots.
+- CI checks the full ancestry of real PR and push commits, with four known
+  historical metadata fields reported separately. All reachable file paths
+  and blobs are checked. The manual all-refs audit remains strict.
 
 ### Fixed
 

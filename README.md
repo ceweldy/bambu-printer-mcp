@@ -302,10 +302,22 @@ npm run build
 npm test
 npm audit --omit=dev
 npm run privacy:check
+npm run privacy:ci
+npm run privacy:history
 npm pack --dry-run
 ```
 
-CI runs the same build, test, dependency-audit, package, and privacy gates.
+`privacy:ci` checks author and committer metadata for the entire history of the
+pushed revision or real PR head. CI reports four known exceptions tied to
+specific fields on three historical commits. Every new commit is checked,
+including the first push of a branch. Both GitHub Actions and Jenkins supply
+the real PR revision to exclude temporary merge identities.
+
+`privacy:history` remains a strict audit of every ref, with no exceptions.
+It reports the four historical metadata findings until the underlying history
+changes. Both modes require a complete checkout and check every reachable
+file path and blob, including deleted files. Use `npm run check` for the
+local CI gates.
 
 ## Privacy
 

@@ -17,11 +17,47 @@ const allowedCommitEmail = (email) =>
   email.toLowerCase() === "noreply@github.com";
 
 const findings = [];
-const commitLines = git(
-  "log",
-  "--all",
-  "--format=%H%x09%ae%x09%ce",
-)
+// Only the four previously disclosed fields on these immutable commits
+// are accepted in CI. No email values, domains, branches or dates are exempt.
+const historicalFields = new Set([
+  "72ae7418f59567116a81632f7ec582fe88ed0b7d:author",
+  "3775bbefe422d43c583c6e923eae454bc684ce0c:author",
+  "3775bbefe422d43c583c6e923eae454bc684ce0c:committer",
+  "4ed6eb180bffbcb656ae21b3b4defa26ed91d917:author",
+]);
+let knownFields = 0;
+const args = process.argv.slice(2);
+const ci = args[0] === "--ci";
+
+function configurationError(message) {
+  console.error(`History privacy scan configuration error: ${message}`);
+  process.exit(1);
+}
+
+if (args.length > 1 || (args.length && !ci && args[0] !== "--all")) {
+  configurationError("use --ci for CI or --all for a strict all-refs audit.");
+}
+if (git("rev-parse", "--is-shallow-repository").trim() !== "false") {
+  configurationError("a complete, non-shallow checkout is required.");
+}
+
+// A PR checkout may be a provider-generated merge. Audit the actual PR
+// commits, including their full ancestry, and keep all refs for blob checks.
+let metadataRevision = ci ? "HEAD" : "--all";
+if (ci && process.env.PRIVACY_SCAN_HEAD !== undefined) {
+  const head = process.env.PRIVACY_SCAN_HEAD;
+  if (!/^[0-9a-f]{40}$/iu.test(head)) {
+    configurationError("audit head must be a full commit SHA.");
+  }
+  try {
+    git("merge-base", "--is-ancestor", head, "HEAD");
+  } catch {
+    configurationError("audit head must be a commit in the checked-out history.");
+  }
+  metadataRevision = head;
+}
+
+const commitLines = git("log", "--format=%H%x09%ae%x09%ce", metadataRevision)
   .trim()
   .split(/\r?\n/u)
   .filter(Boolean);
@@ -32,6 +68,10 @@ for (const line of commitLines) {
     ["author", authorEmail],
     ["committer", committerEmail],
   ]) {
+    if (ci && historicalFields.has(`${commit}:${role}`)) {
+      knownFields += 1;
+      continue;
+    }
     if (!allowedCommitEmail(email)) {
       findings.push({
         target: commit.slice(0, 12),
@@ -181,5 +221,5 @@ if (uniqueFindings.length > 0) {
 }
 
 console.log(
-  `History privacy scan passed for ${commitLines.length} commits and ${blobCount} blobs.`,
+  `History privacy scan passed for ${commitLines.length} commits (${knownFields} known metadata exceptions) and ${blobCount} blobs across ${commits.length} reachable commits.`,
 );

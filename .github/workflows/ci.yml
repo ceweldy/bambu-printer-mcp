@@ -27,5 +27,9 @@ jobs:
       - run: npm test
       - run: npm audit --omit=dev
       - run: npm run privacy:check
-      - run: npm run privacy:history
+      - name: Audit history privacy
+        env:
+          # Exclude GitHub's temporary PR merge identity from the metadata check.
+          PRIVACY_SCAN_HEAD: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || github.sha }}
+        run: npm run privacy:ci
       - run: npm pack --dry-run

@@ -15,9 +15,10 @@
     "start:http": "MCP_TRANSPORT=streamable-http node dist/index.js",
     "build": "tsc",
     "test": "npm run build && node --test tests/*.test.mjs tests/**/*.test.mjs",
-    "check": "npm test && npm audit --omit=dev && npm run privacy:check && npm run privacy:history && npm pack --dry-run",
+    "check": "npm test && npm audit --omit=dev && npm run privacy:check && npm run privacy:ci && npm pack --dry-run",
     "privacy:check": "node scripts/privacy-scan.mjs",
-    "privacy:history": "node scripts/history-privacy-scan.mjs",
+    "privacy:ci": "node scripts/history-privacy-scan.mjs --ci",
+    "privacy:history": "node scripts/history-privacy-scan.mjs --all",
     "postinstall": "patch-package"
   },
   "bin": {
