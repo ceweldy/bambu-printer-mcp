@@ -18,7 +18,8 @@
 
 - MCP resources use configured printer IDs instead of LAN addresses.
 - Package metadata now points to the public `ceweldy/bambu-printer-mcp` continuation.
-- `basic-ftp` and vulnerable transitive dependencies are updated or overridden to patched versions.
+- `basic-ftp` and vulnerable transitive dependencies are updated or overridden
+  to patched versions, including the `bambu-js` FTPS dependency.
 - The supported runtime is Node.js 20 or newer to match the secured HTTP adapter.
 - npm publication is disabled; releases are installed from the public GitHub source tree.
 - Public documentation uses sanitized examples and no operator-specific screenshots.
